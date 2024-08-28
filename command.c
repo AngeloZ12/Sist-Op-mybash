@@ -122,13 +122,12 @@ char * scommand_to_string(const scommand self){
 
     // Notar que todo el manejo de errores pasa por str_concat
 
-    assert(result == NULL || scommand_is_empty(self) || 
+    assert(scommand_is_empty(self) || 
     scommand_get_redir_in(self) == NULL || 
     scommand_get_redir_out(self) == NULL || 
-    strlen(result) > 0);
+    strlen(result) > 0u);
 
     return (result);
-
 }
 
 //-----------pipeline-------------
@@ -152,7 +151,7 @@ pipeline pipeline_destroy(pipeline self){
     for(unsigned int i = 0u; i < pipeline_length(self); i++){
         scommand_destroy(g_slist_nth_data(self->scmd, i));
     }
-    g_slist_free_full(self->scmd,(GDestroyNotify)*free);
+    g_slist_free(self->scmd);
     self->scmd= NULL;
     free(self);
     self = NULL;

@@ -47,22 +47,182 @@ void scommand_push_back(scommand self, char * argument) {
 void scommand_pop_front(scommand self){
     assert(self!=NULL && !scommand_is_empty(self));
     gpointer head = g_slist_nth(self->cmdargs, 0);
-    self->cmdargs = g_list_remove(self->cmdargs, head);
+    self->cmdargs = g_slist_remove(self->cmdargs, head);
     free(head);
 }
-//   
+
+void scommand_set_redir_in(scommand self, char * filename){
+    assert(self!=NULL);
+    free(self->dir_in);
+    self->dir_in = filename;
+}
 
 
+void scommand_set_redir_out(scommand self, char * filename){
+    assert(self!=NULL);
+    free(self->dir_out);
+    self->dir_out = filename;
+}
 
-struct pipeline{ //([scommand], bool) ej: "xeyes &"" == ( [(["xeyes"],NULL,NULL)], false )
+bool scommand_is_empty(const scommand self){
+    assert(self!=NULL);
+    return (self->cmdargs == NULL);
+}
 
-    GSList *scommand;
-    bool plain; // foreground background (si tiene & o no)
+unsigned int scommand_length(const scommand self){
+    assert(self!=NULL);
+    unsigned int length = g_slist_length(self->cmdargs);
+    assert((scommand_length(self)==0) == scommand_is_empty(self));
+    return length;
+}
+
+char * scommand_front(const scommand self){
+    assert(self!=NULL && !scommand_is_empty(self));
+    char * first = g_slist_nth_data(self->cmdargs, 0);
+    assert(first!=NULL);
+    return first;
+}
+
+char * scommand_get_redir_in(const scommand self){
+    assert(self!=NULL);
+    return (self->dir_in);
+    
+}
+
+char * scommand_get_redir_out(const scommand self){
+    assert(self!=NULL);
+    return (self->dir_out); 
+}
+
+char * scommand_to_string(const scommand self){
+    assert(self != NULL);
+
+    GSList* list = self->cmdargs; // son los comandos
+    char* result = strdup(""); // result va a ser toda la cadena de caracteres
+
+    if (list != NULL) { // si hay comandos =>
+        result = strcat(result, list->data);                      //SI HAY FALLA DE MEMORIA REVISAR ESTO************
+        list = g_slist_next(list);
+        while (list != NULL) {
+            result = strcat(result, " ");
+            result = strcat(result, list->data); // 
+            list = g_slist_next(list);
+        }
+    }
+
+    if (self->dir_out != NULL) {
+        result = strcat(result, " > ");
+        result = strcat(result, self->dir_out);
+    }
+
+    if (self->dir_in != NULL) {
+        result = strcat(result, " < ");
+        result = strcat(result, self->dir_in);
+    }
+
+    // Notar que todo el manejo de errores pasa por str_concat
+
+    assert(result == NULL || scommand_is_empty(self) || 
+    scommand_get_redir_in(self) == NULL || 
+    scommand_get_redir_out(self) == NULL || 
+    strlen(result) > 0);
+
+    return (result);
+
+}
+
+//-----------pipeline-------------
+
+
+struct pipeline_s{ //([scommand], bool) ej: "xeyes &"" == ( [(["xeyes"],NULL,NULL)], false )
+    GSList *scmd;
+    bool ground; // foreground background (si tiene & o no)
 };
 
+pipeline pipeline_new(void){
+    pipeline result = malloc(sizeof (struct pipeline_s)); 
+    result->scmd = NULL;
+    result->ground = TRUE;
+    assert(result != NULL && pipeline_is_empty(result) && pipeline_get_wait(result));
+    return result;
+}
+
+pipeline pipeline_destroy(pipeline self){
+    assert(self!=NULL);
+    for(unsigned int i = 0u; i < pipeline_length(self); i++){
+        scommand_destroy(g_slist_nth_data(self->scmd, i));
+    }
+    g_slist_free_full(self->scmd,(GDestroyNotify)*free);
+    self->scmd= NULL;
+    free(self);
+    self = NULL;
+    assert(self == NULL);
+    return self;
+}
 
 
+void pipeline_push_back(pipeline self, scommand sc){
+    assert (self != NULL && sc != NULL);
+    self->scmd = g_slist_append(self->scmd, sc);
+    assert (!pipeline_is_empty(self)); 
+}
 
 
+void pipeline_pop_front(pipeline self){
+    assert(self!=NULL && !pipeline_is_empty(self)) ;
+    gpointer head = g_slist_nth(self->scmd, 0);
+    self->scmd = g_slist_remove(self->scmd, head);
+    free(head);
+}
+
+void pipeline_set_wait(pipeline self, const bool w){
+    assert(self!=NULL);
+    self->ground = w;
+}
+
+bool pipeline_is_empty(const pipeline self){
+    assert(self!=NULL);
+    return self->scmd == NULL;
+}
+
+unsigned int pipeline_length(const pipeline self){
+    assert(self!=NULL);
+    unsigned int length = g_slist_length(self->scmd);
+    assert((length == 0) == pipeline_is_empty(self));
+    return length;
+}
 
 
+scommand pipeline_front(const pipeline self){
+    assert(self!=NULL && !pipeline_is_empty(self));
+    scommand first = g_slist_nth_data(self->scmd, 0); 
+    assert(first!=NULL);
+    return first;
+}
+
+
+bool pipeline_get_wait(const pipeline self){
+    assert(self != NULL);
+    return self->ground;
+}
+
+char * pipeline_to_string(const pipeline self){
+    assert(self != NULL);
+    char* result = strdup(""); 
+    GSList *list = self->scmd;
+    if(list!=NULL){
+        result = strcat(result, scommand_to_string(list->data));
+        list=g_slist_next(list);
+
+        while(list!=NULL){
+            result = strcat(result, " | ");
+            result = strcat(result, scommand_to_string(list->data));
+            list=g_slist_next(list);
+        }
+        if(!pipeline_get_wait(self)){
+            result=strcat(result, " & ");
+        }
+    }
+    assert(pipeline_is_empty(self) || pipeline_get_wait(self) || strlen(result)>0);
+    return result;
+}

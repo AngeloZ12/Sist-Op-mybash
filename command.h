@@ -117,6 +117,7 @@ char * scommand_get_redir_out(const scommand self);
  *  o NULL si no está redirigida.
  * Requires: self!=NULL
  */
+char * str_merge_free(char *s1, char *s2);
 
 char * scommand_to_string(const scommand self);
 /* Preety printer para hacer debugging/logging.

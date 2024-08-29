@@ -94,7 +94,12 @@ char * scommand_get_redir_out(const scommand self){
     return (self->dir_out); 
 }
 
-
+char * str_merge_free(char *s1, char *s2){
+    char *b = strmerge(s1, s2);
+    free(s1);
+    s1 =  NULL;
+    return b;
+}
 
 char * scommand_to_string(const scommand self){
     assert(self != NULL);
@@ -103,23 +108,23 @@ char * scommand_to_string(const scommand self){
     char* result = strdup(""); // result va a ser toda la cadena de caracteres
 
     if (list != NULL) { // si hay comandos =>
-        result = strcat(result, list->data);                      //SI HAY FALLA DE MEMORIA REVISAR ESTO************
+        result = str_merge_free(result, list->data);                      //SI HAY FALLA DE MEMORIA REVISAR ESTO************
         list = g_slist_next(list);
         while (list != NULL) {
-            result = strcat(result, " ");
-            result = strcat(result, list->data); // 
+            result = str_merge_free(result, " ");
+            result = str_merge_free(result, list->data); // 
             list = g_slist_next(list);
         }
     }
 
     if (self->dir_out != NULL) {
-        result = strcat(result, " > ");
-        result = strcat(result, self->dir_out);
+        result = str_merge_free(result, " > ");
+        result = str_merge_free(result, self->dir_out);
     }
 
     if (self->dir_in != NULL) {
-        result = strcat(result, " < ");
-        result = strcat(result, self->dir_in);
+        result = str_merge_free(result, " < ");
+        result = str_merge_free(result, self->dir_in);
     }
 
     // Notar que todo el manejo de errores pasa por str_concat
@@ -171,7 +176,7 @@ void pipeline_push_back(pipeline self, scommand sc){
 
 void pipeline_pop_front(pipeline self){
     assert(self!=NULL && !pipeline_is_empty(self)) ;
-    gpointer head = g_slist_nth(self->scmd, 0);
+    gpointer head = g_slist_nth_data(self->scmd, 0);
     self->scmd = g_slist_remove(self->scmd, head);
     free(head);
 }
@@ -212,16 +217,16 @@ char * pipeline_to_string(const pipeline self){
     char* result = strdup(""); 
     GSList *list = self->scmd;
     if(list!=NULL){
-        result = strcat(result, scommand_to_string(list->data));
+        result = str_merge_free(result, scommand_to_string(list->data));
         list=g_slist_next(list);
 
         while(list!=NULL){
-            result = strcat(result, " | ");
-            result = strcat(result, scommand_to_string(list->data));
+            result = str_merge_free(result, " | ");
+            result = str_merge_free(result, scommand_to_string(list->data));
             list=g_slist_next(list);
         }
         if(!pipeline_get_wait(self)){
-            result=strcat(result, " & ");
+            result=str_merge_free(result, " & ");
         }
     }
     assert(pipeline_is_empty(self) || pipeline_get_wait(self) || strlen(result)>0);

@@ -46,7 +46,7 @@ void scommand_push_back(scommand self, char * argument) {
 
 void scommand_pop_front(scommand self){
     assert(self!=NULL && !scommand_is_empty(self));
-    gpointer head = g_slist_nth(self->cmdargs, 0);
+    gpointer head = g_slist_nth_data(self->cmdargs, 0);
     self->cmdargs = g_slist_remove(self->cmdargs, head);
     free(head);
 }
@@ -72,7 +72,7 @@ bool scommand_is_empty(const scommand self){
 unsigned int scommand_length(const scommand self){
     assert(self!=NULL);
     unsigned int length = g_slist_length(self->cmdargs);
-    assert((scommand_length(self)==0) == scommand_is_empty(self));
+    assert((length==0) == scommand_is_empty(self));
     return length;
 }
 
@@ -93,6 +93,8 @@ char * scommand_get_redir_out(const scommand self){
     assert(self!=NULL);
     return (self->dir_out); 
 }
+
+
 
 char * scommand_to_string(const scommand self){
     assert(self != NULL);

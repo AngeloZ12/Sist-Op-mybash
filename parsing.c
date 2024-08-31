@@ -50,11 +50,11 @@ static scommand parse_scommand(Parser p) {
     	break;
     }
     //Chequea si es un OUTPUT y lo setea
-    if(type == ARG_INPUT && scommand_get_redir_out(scmd) == NULL){
+    if(type == ARG_OUTPUT && scommand_get_redir_out(scmd) == NULL){
     	scommand_set_redir_out(scmd , arg);
     }
     //Chequea que no sean dos OUTPUTS
-    else if (type == ARG_INPUT && scommand_get_redir_in(scmd) != NULL){
+    else if (type == ARG_OUTPUT && scommand_get_redir_in(scmd) != NULL){
     	scmd = scommand_destroy(scmd);	   
     	break;
     }

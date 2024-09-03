@@ -34,11 +34,13 @@ bool builtin_is_internal(scommand cmd){
 	
 		internal = true;
 
-	}else if (is_cd(cmd)){
+	}
+    else if (is_cd(cmd)){
 	
 		internal = true;
 		
-	}else if (is_exit(cmd)){
+	}
+    else if (is_exit(cmd)){
 	
 		internal = true;
 		
@@ -56,12 +58,12 @@ bool builtin_alone(pipeline p){
 }
 
 void builtin_run(scommand cmd){
-    assert (builtin_is_internal(cmd)) ;
+    assert (builtin_is_internal(cmd));
     if(is_help(cmd)){
         printf( "MyBash by 'Los Pibes Mate'\n"
                 "Integrantes:\n"
                 "-Maccioni Luca\n"
-                "-Melo AgustÃ­n\n"
+                "-Melo Agustín\n"
                 "-Rimada Valentino\n"
                 "-Zoppetti Angelo\n"
                 "Cd: Cambia entre directorios.\n"
@@ -84,7 +86,7 @@ void builtin_run(scommand cmd){
         else {
             scommand_pop_front(cmd);
 		    chdir(scommand_front(cmd));
-	}
-}
+	    }
+    }
 }
 

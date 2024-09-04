@@ -21,7 +21,7 @@ static bool is_exit(scommand cmd){
 
 bool builtin_is_internal(scommand cmd){
 	assert (cmd != NULL);
-	return ((strcmp("cd", scommand_front(cmd)) == 0));
+	return (is_cd(cmd) || is_help(cmd) || is_exit(cmd));
 }
 
 bool builtin_alone(pipeline p){
@@ -35,7 +35,7 @@ void builtin_run(scommand cmd){
         printf( "MyBash by 'Los Pibes Mate'\n"
                 "Integrantes:\n"
                 "-Maccioni Luca\n"
-                "-Melo Agust�n\n"
+                "-Melo Agustin\n"
                 "-Rimada Valentino\n"
                 "-Zoppetti Angelo\n"
                 "Funciones:\n"

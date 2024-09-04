@@ -1,56 +1,28 @@
 #include "builtin.h"
-#include <stdbool.h>
 #include "command.h"
 #include "parsing.h"
+#include <stdbool.h>
 #include <stdlib.h>
+#include <assert.h>
+#include <unistd.h>
+#include <string.h>
 
 static bool is_cd(scommand cmd){
-    char* is_internal = NULL;
-	is_internal = scommand_to_string(cmd);
-	bool internal = false;
-    return (&is_internal == "cd");
+	return ((strcmp("cd", scommand_front(cmd)) == 0));
 }
 
-
 static bool is_help(scommand cmd){
-    char* is_internal = NULL;
-	is_internal = scommand_to_string(cmd);
-	bool internal = false;
-    return (&is_internal == "help");
+	return ((strcmp("help", scommand_front(cmd)) == 0));
 }
 
 static bool is_exit(scommand cmd){
-    char* is_internal = NULL;
-	is_internal = scommand_to_string(cmd);
-	bool internal = false;
-    return (&is_internal == "exit");
+	return ((strcmp("exit", scommand_front(cmd)) == 0));
 }
 
 bool builtin_is_internal(scommand cmd){
 	assert (cmd != NULL);
-	bool internal = false;
-	
-	if (is_help(cmd)){
-	
-		internal = true;
-
-	}
-    else if (is_cd(cmd)){
-	
-		internal = true;
-		
-	}
-    else if (is_exit(cmd)){
-	
-		internal = true;
-		
-	}
-	
-	return internal;
+	return ((strcmp("cd", scommand_front(cmd)) == 0));
 }
-
-
-
 
 bool builtin_alone(pipeline p){
     assert(p != NULL);
@@ -63,11 +35,12 @@ void builtin_run(scommand cmd){
         printf( "MyBash by 'Los Pibes Mate'\n"
                 "Integrantes:\n"
                 "-Maccioni Luca\n"
-                "-Melo Agustín\n"
+                "-Melo Agustï¿½n\n"
                 "-Rimada Valentino\n"
                 "-Zoppetti Angelo\n"
+                "Funciones:\n"
                 "Cd: Cambia entre directorios.\n"
-                "Help: Imprime por pantalla un mensaje de ayuda.\	n"
+                "Help: Imprime por pantalla un mensaje de ayuda.\n"
                 "Exit: Cierra el programa.\n");
     }
 

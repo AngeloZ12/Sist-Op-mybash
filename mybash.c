@@ -11,7 +11,7 @@
 #include "obfuscated.h"
 
 static void show_prompt(void) {
-    printf ("mybash> ");
+    printf ("LosPibesMate> ");
     fflush (stdout);
 }
 

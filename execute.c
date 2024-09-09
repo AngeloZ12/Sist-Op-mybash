@@ -10,6 +10,8 @@
 #include "builtin.h"
 #include "command.h"
 #include "execute.h"
+#include "string.h"
+#include "tests/syscalls_mock.h"
 
 
 static char** scommand_to_arg (scommand cmd) { //Transforma los comandos en una lista de argumentos para que luego el execvp ejecute
@@ -19,7 +21,7 @@ static char** scommand_to_arg (scommand cmd) { //Transforma los comandos en una 
     if (argv != NULL){
 
         for (unsigned int i = 0u ; i < length_cmd ; i++) {
-            char * arg = scommand_front (cmd) ; // va tomando por parte al comando
+            char * arg = strdup(scommand_front (cmd)) ; // va tomando por parte al comando
             scommand_pop_front (cmd) ;  
             argv[i]= arg ;
 

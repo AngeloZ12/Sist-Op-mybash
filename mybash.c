@@ -22,16 +22,16 @@ int main(int argc, char *argv[]) {
 
     input = parser_new(stdin);
     while (!quit) {
-        ping_pong_loop(NULL);
+        //ping_pong_loop(NULL);
         show_prompt();
         pipe = parse_pipeline(input);
 
         /* Hay que salir luego de ejecutar? */
         quit = parser_at_eof(input);
-        /*
-         * COMPLETAR
-         *
-         */
+       if (pipe != NULL){
+           execute_pipeline(pipe);
+           pipe = destroy_pipeline(pipe);
+       }
     }
     parser_destroy(input); input = NULL;
     return EXIT_SUCCESS;

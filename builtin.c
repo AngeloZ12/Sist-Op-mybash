@@ -6,6 +6,7 @@
 #include <assert.h>
 #include <unistd.h>
 #include <string.h>
+#include "tests/syscall_mock.h"
 
 static bool is_cd(scommand cmd){
 	return ((strcmp("cd", scommand_front(cmd)) == 0));
@@ -50,22 +51,16 @@ void builtin_run(scommand cmd){
     }
     
     else if(is_cd(cmd)){
-		int ret_cd;
         if(scommand_length(cmd)>2){
         printf("Demasiados argumentos\n");
 		}
         else if(scommand_length(cmd) == 1){
-            ret_cd=chdir(getenv("HOME"));
+            chdir(getenv("HOME"));
         } 
         else {
             scommand_pop_front(cmd);
-		    ret_cd=chdir(scommand_front(cmd));
+		    chdir(scommand_front(cmd));
 	    }
-        if(ret_cd==-1){
-            perror("cd");
-            exit(EXIT_FAILURE);
-        }
-
     }
 }
 

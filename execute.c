@@ -14,6 +14,7 @@
 #include "tests/syscalls_mock.h"
 
 
+
 static char** scommand_to_arg (scommand cmd) { //Transforma los comandos en una lista de argumentos para que luego el execvp ejecute
     assert (cmd != NULL) ;
     unsigned int length_cmd = scommand_length(cmd) ;
@@ -57,8 +58,16 @@ static void execute_scommand (scommand cmd){
             perror("Archivo de entrada invalido.\n");
             exit(EXIT_FAILURE);
         } else{
-            dup2(fd_in, STDIN_FILENO);
-            close(fd_in);
+            int ret_dup=dup2(fd_in, STDIN_FILENO);
+            if(ret_dup==-1){
+                perror("dup2");
+                exit(EXIT_FAILURE);
+            }
+            int ret_close=close(fd_in);
+            if(ret_close==-1){
+                perror("close");
+                exit(EXIT_FAILURE);
+            }
         }
     }
     if(redir_out != NULL){
@@ -67,8 +76,16 @@ static void execute_scommand (scommand cmd){
             perror("Archivo de salida invalido.\n");
             exit(EXIT_FAILURE);
         } else{
-            dup2(fd_out, STDOUT_FILENO);
-            close(fd_out);
+            int ret_dup=dup2(fd_out, STDOUT_FILENO);
+                if(ret_dup==-1){
+                perror("dup2");
+                exit(EXIT_FAILURE);
+            }
+            int ret_close=close(fd_out);
+            if(ret_close==-1){
+                perror("close");
+                exit(EXIT_FAILURE);
+            }
         }
     }
     unsigned int argc = scommand_length(cmd);
@@ -133,27 +150,51 @@ void execute_pipeline(pipeline apipe){
                     exit(EXIT_FAILURE);
                 } else if(fork_return == 0){                   //estoy en el hijo.
                     if(prev_input != 0){
-                        dup2(prev_input, STDIN_FILENO);        //se redirige stdin para que lea desde prev_input.
+                        int ret_dup=dup2(prev_input, STDIN_FILENO);        //se redirige stdin para que lea desde prev_input.
+                        if(ret_dup==-1){
+                            perror("dup2");
+                            exit(EXIT_FAILURE);
+                        }
                     }
                     if(pipeline_length(apipe) > 1){
-                        dup2(pipefd[1], STDOUT_FILENO);        //si resta algun un comando se redirige el stdout actual al fd de salida.
+                        int ret_dup=dup2(pipefd[1], STDOUT_FILENO);        //si resta algun un comando se redirige el stdout actual al fd de salida.
+                        if(ret_dup==-1){
+                            perror("dup2");
+                            exit(EXIT_FAILURE);
+                        }
                     }
                     if(pipefd[0] != 0){
-                        close(pipefd[0]);
+                        int ret_close=close(pipefd[0]);
+                        if(ret_close==-1){
+                        perror("close");
+                        exit(EXIT_FAILURE);
+                        }
                         pipefd[0] = 0;
                     }                                         // se "reinician" los file descriptors
                     if(pipefd[1] != 1){
-                        close(pipefd[1]);
+                        int ret_close=close(pipefd[1]);
+                        if(ret_close==-1){
+                        perror("close");
+                        exit(EXIT_FAILURE);
+                        }
                         pipefd[1] = 1;
                     }
                     execute_scommand(pipeline_front(apipe));
                 } else {                                       //estoy en el padre.
                     if(prev_input != 0){
-                        close(prev_input);
+                        int ret_close=close(prev_input);
+                        if(ret_close==-1){
+                        perror("close");
+                        exit(EXIT_FAILURE);
+                        }
                         prev_input = 0;
                     }                                         // se "reinician" los file descriptors
                     if(pipefd[1] != 1){
-                        close(pipefd[1]);
+                        int ret_close=close(pipefd[1]);
+                        if(ret_close==-1){
+                        perror("close");
+                        exit(EXIT_FAILURE);
+                        }
                         pipefd[1] = 1;
                     }
                     pipeline_pop_front(apipe);

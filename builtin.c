@@ -50,16 +50,22 @@ void builtin_run(scommand cmd){
     }
     
     else if(is_cd(cmd)){
-		if(scommand_length(cmd)>2){
+		int ret_cd;
+        if(scommand_length(cmd)>2){
         printf("Demasiados argumentos\n");
 		}
         else if(scommand_length(cmd) == 1){
-            chdir(getenv("HOME"));
+            ret_cd=chdir(getenv("HOME"));
         } 
         else {
             scommand_pop_front(cmd);
-		    chdir(scommand_front(cmd));
+		    ret_cd=chdir(scommand_front(cmd));
 	    }
+        if(ret_cd==-1){
+            perror("cd");
+            exit(EXIT_FAILURE);
+        }
+
     }
 }
 

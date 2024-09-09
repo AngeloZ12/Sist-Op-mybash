@@ -30,7 +30,7 @@ int main(int argc, char *argv[]) {
         quit = parser_at_eof(input);
        if (pipe != NULL){
            execute_pipeline(pipe);
-           pipe = destroy_pipeline(pipe);
+           pipe = pipeline_destroy(pipe);
        }
     }
     parser_destroy(input); input = NULL;

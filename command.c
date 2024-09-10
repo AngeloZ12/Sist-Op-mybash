@@ -217,13 +217,19 @@ char * pipeline_to_string(const pipeline self){
     char* result = strdup(""); 
     GSList *list = self->scmd;
     if(list!=NULL){
-        result = str_merge_free(result, scommand_to_string(list->data));
+        char * str =  scommand_to_string(list->data);
+        result = str_merge_free(result, str);
+        free(str);
+        str = NULL;
         list=g_slist_next(list);
 
         while(list!=NULL){
             result = str_merge_free(result, " | ");
-            result = str_merge_free(result, scommand_to_string(list->data));
-            list=g_slist_next(list);
+            str =  scommand_to_string(list->data);
+            result = str_merge_free(result, str);
+            free(str);
+            str = NULL;
+            list = g_slist_next(list);
         }
         if(!pipeline_get_wait(self)){
             result=str_merge_free(result, " & ");

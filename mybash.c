@@ -32,6 +32,10 @@ int main(int argc, char *argv[]) {
            execute_pipeline(pipe);
            pipe = pipeline_destroy(pipe);
        }
+       else{
+       		input = parser_destroy(input);
+       		input = parser_new(stdin);
+       }
     }
     parser_destroy(input); input = NULL;
     return EXIT_SUCCESS;

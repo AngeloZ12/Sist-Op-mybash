@@ -32,6 +32,7 @@ bool builtin_alone(pipeline p){
 
 void builtin_run(scommand cmd){
     assert (builtin_is_internal(cmd));
+    int ret_cd;
     if(is_help(cmd)){
         printf( "MyBash by 'Los Pibes Mate'\n"
                 "Integrantes:\n"
@@ -55,12 +56,16 @@ void builtin_run(scommand cmd){
         printf("Demasiados argumentos\n");
 		}
         else if(scommand_length(cmd) == 1){
-            chdir(getenv("HOME"));
+            ret_cd=chdir(getenv("HOME"));
         } 
         else {
             scommand_pop_front(cmd);
-		    chdir(scommand_front(cmd));
+		    ret_cd=chdir(scommand_front(cmd));
 	    }
+
+        if(ret_cd==-1){
+            perror("cd:");
+        }
     }
 }
 
